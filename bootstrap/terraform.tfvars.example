@@ -1,0 +1,13 @@
+# ==============================================================================
+# FILE / FICHIER : bootstrap/terraform.tfvars.example
+# EN: Example variable values for the bootstrap stack. Copy this file to
+#     terraform.tfvars and replace placeholders with your own values.
+# FR: Exemple de valeurs pour le bootstrap. Copie ce fichier vers
+#     terraform.tfvars et remplace les valeurs factices par les tiennes.
+# ==============================================================================
+
+project_name      = "azent"
+location          = "canadacentral"
+budget_amount     = 20
+budget_start_date = "2026-12-01T00:00:00Z"
+alert_email       = "your-email@example.com"
