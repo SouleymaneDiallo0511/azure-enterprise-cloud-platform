@@ -1,5 +1,3 @@
-### 2. `README.fr.md` (version française)
-
 **[English](./README.md) | [Français](./README.fr.md)**
 
 # Enterprise Azure Cloud Platform — Terraform & GitHub Actions
