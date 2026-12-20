@@ -1,1 +1,28 @@
+# Terraform local files & state (NEVER commit state or secrets)
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
 
+# Secrets & environment variables
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+.vscode/
