@@ -66,8 +66,14 @@ jobs:
         with:
           terraform_version: 1.9.8
 
-      - name: Terraform Init & Plan
+      - name: Terraform Plan
         working-directory: environments/dev
+        env:
+          ARM_USE_OIDC: "true"
+          ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          TF_VAR_container_image: ghcr.io/souleymanediallo0511/azent-web:dev
         run: |
-          terraform init
-          terraform plan -lock=false -out=tfplan
+          terraform init -input=false
+          terraform plan -input=false -lock=false -out=tfplan
