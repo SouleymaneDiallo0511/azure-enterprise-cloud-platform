@@ -27,8 +27,14 @@ variable "user_assigned_identity_id" {
 }
 
 variable "container_image" {
-  type    = string
-  default = "mcr.microsoft.com/k8se/quickstart:latest"
+  type        = string
+  description = "Full GHCR image reference with immutable digest or commit tag"
+}
+
+variable "target_port" {
+  type        = number
+  default     = 8080
+  description = "Container ingress port"
 }
 
 variable "min_replicas" {
