@@ -21,7 +21,7 @@ resource "azurerm_container_app" "web" {
 
   ingress {
     external_enabled = true
-    target_port      = 8080
+    target_port      = var.target_port
     transport        = "auto"
 
     traffic_weight {
@@ -39,6 +39,23 @@ resource "azurerm_container_app" "web" {
       image  = var.container_image
       cpu    = 0.25
       memory = "0.5Gi"
+
+      env {
+        name  = "PORT"
+        value = tostring(var.target_port)
+      }
+
+      liveness_probe {
+        transport = "HTTP"
+        path      = "/healthz"
+        port      = var.target_port
+      }
+
+      readiness_probe {
+        transport = "HTTP"
+        path      = "/healthz"
+        port      = var.target_port
+      }
     }
   }
 }
