@@ -13,6 +13,8 @@ jobs:
   drift-check:
     runs-on: ubuntu-latest
     environment: dev
+    outputs:
+      drift_exit_code: ${{ steps.drift.outputs.drift_exit_code }}
     steps:
       - uses: actions/checkout@v4
 
@@ -27,7 +29,22 @@ jobs:
           terraform_version: 1.9.8
 
       - name: Terraform Plan Drift Check
+        id: drift
         working-directory: environments/dev
+        env:
+          ARM_USE_OIDC: "true"
+          ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          TF_VAR_container_image: ghcr.io/souleymanediallo0511/azent-web:dev
         run: |
-          terraform init
-          terraform plan -detailed-exitcode -lock=false
+          set -o pipefail
+          terraform init -input=false
+          set +e
+          terraform plan -detailed-exitcode -lock=false -input=false
+          rc=$?
+          set -e
+          echo "drift_exit_code=$rc" >> "$GITHUB_OUTPUT"
+          if [ "$rc" -eq 1 ]; then
+            exit 1
+          fi
