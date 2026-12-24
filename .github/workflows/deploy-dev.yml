@@ -33,6 +33,7 @@ jobs:
         run: |
           OWNER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
           echo "tag=ghcr.io/${OWNER}/azent-web:${{ github.sha }}" >> "$GITHUB_OUTPUT"
+          echo "dev_tag=ghcr.io/${OWNER}/azent-web:dev" >> "$GITHUB_OUTPUT"
 
       - uses: docker/login-action@v3
         with:
@@ -46,7 +47,7 @@ jobs:
           push: true
           tags: |
             ${{ steps.meta.outputs.tag }}
-            ghcr.io/${{ github.repository_owner }}/azent-web:dev
+            ${{ steps.meta.outputs.dev_tag }}
 
       - uses: aquasecurity/trivy-action@master
         with:
