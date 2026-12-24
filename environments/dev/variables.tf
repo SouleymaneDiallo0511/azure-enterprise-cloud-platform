@@ -21,3 +21,8 @@ variable "tags" {
     managed_by  = "terraform"
   }
 }
+
+variable "container_image" {
+  type    = string
+  default = "mcr.microsoft.com/k8se/quickstart:latest"
+}

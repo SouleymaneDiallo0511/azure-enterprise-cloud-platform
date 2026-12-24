@@ -1,0 +1,44 @@
+resource "azurerm_container_app_environment" "main" {
+  name                           = "cae-${var.project_name}-${var.environment}"
+  location                       = var.location
+  resource_group_name            = var.resource_group_name
+  infrastructure_subnet_id       = var.subnet_id
+  internal_load_balancer_enabled = false
+  tags                           = var.tags
+}
+
+resource "azurerm_container_app" "web" {
+  name                         = "ca-${var.project_name}-web-${var.environment}"
+  container_app_environment_id = azurerm_container_app_environment.main.id
+  resource_group_name          = var.resource_group_name
+  revision_mode                = "Single"
+  tags                         = var.tags
+
+  identity {
+    type         = "UserAssigned"
+    identity_ids = [var.user_assigned_identity_id]
+  }
+
+  ingress {
+    external_enabled = true
+    target_port      = 8080
+    transport        = "auto"
+
+    traffic_weight {
+      latest_revision = true
+      percentage      = 100
+    }
+  }
+
+  template {
+    min_replicas = var.min_replicas
+    max_replicas = var.max_replicas
+
+    container {
+      name   = "web"
+      image  = var.container_image
+      cpu    = 0.25
+      memory = "0.5Gi"
+    }
+  }
+}
