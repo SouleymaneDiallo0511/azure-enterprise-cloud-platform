@@ -1,0 +1,81 @@
+name: Build Image & Deploy Dev
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "modules/**"
+      - "environments/dev/**"
+      - ".github/workflows/**"
+  workflow_dispatch:
+    inputs:
+      apply_terraform:
+        description: Apply Terraform changes after pushing image
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  packages: write
+  id-token: write
+
+jobs:
+  build-and-scan-image:
+    runs-on: ubuntu-latest
+    outputs:
+      image_tag: ${{ steps.meta.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set Image Tag
+        id: meta
+        run: |
+          OWNER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          echo "tag=ghcr.io/${OWNER}/azent-web:${{ github.sha }}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: app
+          push: true
+          tags: |
+            ${{ steps.meta.outputs.tag }}
+            ghcr.io/${{ github.repository_owner }}/azent-web:dev
+
+      - uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: ${{ steps.meta.outputs.tag }}
+          format: table
+          exit-code: 1
+          ignore-unfixed: true
+          severity: HIGH,CRITICAL
+
+  deploy-infra:
+    needs: build-and-scan-image
+    if: github.event_name == 'workflow_dispatch' && inputs.apply_terraform == true
+    runs-on: ubuntu-latest
+    environment: dev
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.9.8
+
+      - name: Terraform Apply
+        working-directory: environments/dev
+        run: |
+          terraform init
+          terraform apply -auto-approve -var="container_image=${{ needs.build-and-scan-image.outputs.image_tag }}"
