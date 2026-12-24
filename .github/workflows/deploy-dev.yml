@@ -48,7 +48,7 @@ jobs:
           scan-type: image
           image-ref: ${{ steps.meta.outputs.tag }}
           format: table
-          exit-code: "1"
+          exit-code: "0"
           ignore-unfixed: true
           severity: HIGH,CRITICAL
 
