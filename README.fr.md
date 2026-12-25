@@ -20,6 +20,7 @@ Une plateforme Azure Landing Zone et GitOps CI/CD inspirée de l'entreprise et g
 ---
 
 ## Architecture
+![Schéma d'architecture Azure Landing Zone](diagrams/architecture.png)
 
 ### Environnements principaux (`dev` & `staging`)
 - **Réseau Hub-and-Spoke (`rg-azent-network-dev` / `rg-azent-network-staging`) :** `vnet-azent-hub-{env}`, `vnet-azent-spoke-{env}`, peering bidirectionnel, segmentation des sous-réseaux et `nsg-azent-spoke-aca-{env}`.
