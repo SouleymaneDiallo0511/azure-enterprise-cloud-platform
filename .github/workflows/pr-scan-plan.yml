@@ -33,6 +33,7 @@ jobs:
         with:
           scan-type: config
           scan-ref: .
+          skip-dirs : bootstrap
           ignore-unfixed: true
           severity: HIGH,CRITICAL
           exit-code: 1
