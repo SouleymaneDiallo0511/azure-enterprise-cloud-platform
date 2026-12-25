@@ -119,12 +119,16 @@ Documenter des pannes réalistes et leur résolution démontre une vraie maturit
 
 ## Captures de vérification
 
-- Compte de stockage du state distant (conteneur privé, TLS 1.2, versioning & soft-delete)
-- Microsoft Entra ID — Identifiants fédérés OIDC (0 secret statique)
-- Budget Azure Cost Management (`budget-azent-monthly` — 20.00 CAD)
-- Réseau Hub-and-Spoke (`rg-azent-network-dev` / `rg-azent-network-staging`)
-- Private Endpoints & zones DNS privées (`rg-azent-pe-dev` / `rg-azent-pe-staging`)
-- Sécurité Zero Trust & identité (`rg-azent-security-dev` / `rg-azent-security-staging`)
+- **Compte de stockage du state distant (`rg-azent-tfstate`) :**
+  ![Compte de stockage du state distant](diagrams/01-tfstate-storage.png)
+- **Microsoft Entra ID — Identifiants fédérés OIDC :**
+  ![Identifiants fédérés OIDC Entra ID](diagrams/02-entra-oidc-credentials.png)
+- **Budget Azure Cost Management (`budget-azent-monthly` — 20.00 CAD) :**
+  ![Budget Azure Cost Management](diagrams/03-cost-budget-20cad.png)
+- **Groupes de ressources (`dev` & `staging`) :**
+  ![Groupes de ressources dev et staging](diagrams/04-rg-dev-staging.png)
+- **Matrice de détection de dérive (`drift-detection.yml` — exécution verte) :**
+  ![Exécution verte de détection de dérive](diagrams/05-drift-detection-green.png)
 
 ---
 
