@@ -12,9 +12,11 @@ permissions:
 jobs:
   drift-check:
     runs-on: ubuntu-latest
-    environment: dev
-    outputs:
-      drift_exit_code: ${{ steps.drift.outputs.drift_exit_code }}
+    environment: ${{ matrix.env }}
+    strategy:
+      fail-fast: false
+      matrix:
+        env: [dev, staging]
     steps:
       - uses: actions/checkout@v4
 
@@ -30,7 +32,7 @@ jobs:
 
       - name: Terraform Plan Drift Check
         id: drift
-        working-directory: environments/dev
+        working-directory: environments/${{ matrix.env }}
         env:
           ARM_USE_OIDC: "true"
           ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
@@ -44,7 +46,6 @@ jobs:
           terraform plan -detailed-exitcode -lock=false -input=false
           rc=$?
           set -e
-          echo "drift_exit_code=$rc" >> "$GITHUB_OUTPUT"
           if [ "$rc" -eq 1 ]; then
             exit 1
           fi
