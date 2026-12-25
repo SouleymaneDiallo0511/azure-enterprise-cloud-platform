@@ -28,10 +28,15 @@ jobs:
         with:
           tflint_version: v0.53.0
 
-      - uses: aquasecurity/tfsec-action@v1.0.3
+      - name: Trivy IaC Scan (Terraform)
+        uses: aquasecurity/trivy-action@master
         with:
-          working_directory: .
-          soft_fail: false
+          scan-type: config
+          scan-ref: .
+          skip-dirs : bootstrap
+          ignore-unfixed: true
+          severity: HIGH,CRITICAL
+          exit-code: 1
 
       - uses: aquasecurity/trivy-action@master
         with:
