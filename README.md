@@ -119,12 +119,16 @@ Documenting production-style failures and how they were resolved demonstrates re
 
 ## Verification Screenshots
 
-- Remote State Storage Account (Private container, TLS 1.2, Versioning & Soft-Delete)
-- Microsoft Entra ID — OIDC Federated Credentials (0 static secrets)
-- Azure Cost Management Budget (`budget-azent-monthly` — 20.00 CAD)
-- Hub-and-Spoke Networking (`rg-azent-network-dev` / `rg-azent-network-staging`)
-- Private Endpoints & Private DNS Zones (`rg-azent-pe-dev` / `rg-azent-pe-staging`)
-- Zero Trust Security & Identity (`rg-azent-security-dev` / `rg-azent-security-staging`)
+- **Remote State Storage Account (`rg-azent-tfstate`):**
+  ![Remote State Storage Account](diagrams/01-tfstate-storage.png)
+- **Microsoft Entra ID — OIDC Federated Credentials:**
+  ![Entra ID OIDC Federated Credentials](diagrams/02-entra-oidc-credentials.png)
+- **Azure Cost Management Budget (`budget-azent-monthly` — 20.00 CAD):**
+  ![Azure Cost Management Budget](diagrams/03-cost-budget-20cad.png)
+- **Resource Groups (`dev` & `staging`):**
+  ![Dev and Staging Resource Groups](diagrams/04-rg-dev-staging.png)
+- **Drift Detection Matrix (`drift-detection.yml` — Green Run):**
+  ![Drift Detection Matrix Run](diagrams/05-drift-detection-green.png)
 
 ---
 
