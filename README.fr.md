@@ -3,6 +3,7 @@
 Une plateforme Azure Landing Zone et GitOps CI/CD inspirée de l'entreprise et gouvernée par les coûts, construite avec **Terraform** et **GitHub Actions**. Ce dépôt démontre une ingénierie cloud de niveau production, un réseau Zero Trust, la promotion multi-environnements (`dev` et `staging`), l'authentification sans mot de passe OIDC, l'analyse de sécurité automatisée, l'observabilité, la détection de dérive et la résolution d'incidents réels sur un abonnement Azure Pay-As-You-Go personnel.
 
 > **Language / Langue :** English (`README.md`) · French (`README.fr.md`)
+> **État FinOps actuel (post-validation) :** Les environnements `dev` (31 ressources détruites) et `staging` ont été détruits après validation complète ; `rg-azent-tfstate` (`stazenttfstatet372q9`) et `budget-azent-monthly` (20.00 CAD) restent actifs pour un redéploiement reproductible à la demande.
 
 ---
 
@@ -16,6 +17,7 @@ Une plateforme Azure Landing Zone et GitOps CI/CD inspirée de l'entreprise et g
   - Livraison de bout en bout des conteneurs depuis GHCR (`ghcr.io/souleymanediallo0511/azent-web`, validée avec `4b72b6453a54baa7c53e6fd297eba3f1c75230ea`).
   - Pipeline de sécurité PR renforcé (`tflint`, scan de configuration IaC Trivy excluant `bootstrap/`, scan système de fichiers Trivy sur `app/`, `terraform fmt`/`validate`, et plans OIDC).
   - Détection de dérive multi-environnements (matrice `drift-detection.yml` sur `dev` et `staging`).
+  - Nettoyage complet vérifié de `staging` et `dev` (31 ressources détruites sur `dev`, aucun groupe `rg-azent-*` applicatif restant, `rg-azent-tfstate` intact).
 
 ---
 
@@ -115,6 +117,10 @@ Documenter des pannes réalistes et leur résolution démontre une vraie maturit
 5. **Contraintes de périmètre RBAC / Policy `403` lors d'applications partielles**
    - *Symptôme :* erreurs `AuthorizationFailed` (`403`) sur `azurerm_role_assignment` (`workload_kv_secrets_user`) et les définitions de politiques d'abonnement sous identité restreinte.
    - *Résolution :* isolement de la validation calcul/ingress, documentation des limites de droits RBAC/policy dans les runbooks et conservation d'un suivi de dérive transparent.
+6. **Timeout de suppression du Managed Environment `staging` & nettoyage complet**
+   - *Symptôme :* `terraform destroy` sur `environments/staging` a expiré (`context deadline exceeded`) pendant la suppression de `cae-azent-staging`.
+   - *Cause racine :* latence côté control plane Azure Container Apps.
+   - *Résolution :* vérification `ResourceNotFound` via Azure CLI, finalisation de la destruction du state, puis destruction de `environments/dev` (31 ressources) afin de ne conserver que `rg-azent-tfstate`.
 
 ---
 
@@ -178,8 +184,8 @@ Option B — Configuration manuelle dans le portail
 
 Dans les deux cas, ajouter `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` et `AZURE_SUBSCRIPTION_ID` dans `Settings → Secrets and variables → Actions`.
 
-### 4. Nettoyage
-Conserver `bootstrap/` actif tant que le state distant est utilisé. Détruire les ressources de charge `staging` et/ou `dev` via leurs configurations Terraform respectives une fois les sessions de lab terminées.
+### 4. Nettoyage & redéploiement à la demande
+Conserver `bootstrap/` (`rg-azent-tfstate`) actif tant que le state distant est utilisé. Les environnements `staging` et `dev` ont été détruits après validation pour maîtriser le budget ; tu peux les remonter à la demande via `deploy-dev.yml` / `deploy-staging.yml` ou `terraform -chdir=environments/dev apply` pour une démo d'entretien, puis relancer `destroy`.
 
 ---
 
@@ -196,5 +202,5 @@ Conserver `bootstrap/` actif tant que le state distant est utilisé. Détruire l
 - [x] Analyse de sécurité intégrée (`tflint`, Trivy `config` & `fs`)
 - [x] Supervision et règles d'alerte testées
 - [x] Scénarios d'incidents documentés dans les runbooks
-- [x] Coûts maîtrisés et nettoyage vérifié
+- [x] Coûts maîtrisés et nettoyage vérifié (`dev` & `staging` détruits, `rg-azent-tfstate` intact)
 - [x] README bilingue (EN/FR), schémas et démo finalisés

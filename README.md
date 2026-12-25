@@ -3,6 +3,7 @@
 An enterprise-inspired, cost-governed Azure Landing Zone and GitOps CI/CD platform built with **Terraform** and **GitHub Actions**. This repository demonstrates production-grade cloud engineering, Zero Trust networking, multi-environment promotion (`dev` and `staging`), passwordless OIDC authentication, automated security scanning, observability, drift detection, and real-world incident resolution on a personal Azure Pay-As-You-Go subscription.
 
 > **Language / Langue:** English (`README.md`) · French (`README.fr.md`)
+> **Current FinOps Status (Post-Validation):** Both `dev` (31 resources destroyed) and `staging` environments have been torn down after full end-to-end validation; `rg-azent-tfstate` (`stazenttfstatet372q9`) and `budget-azent-monthly` (20.00 CAD) remain active for reproducible re-deployment on demand.
 
 ---
 
@@ -16,6 +17,7 @@ An enterprise-inspired, cost-governed Azure Landing Zone and GitOps CI/CD platfo
   - End-to-end container delivery from GHCR (`ghcr.io/souleymanediallo0511/azent-web`, verified with `4b72b6453a54baa7c53e6fd297eba3f1c75230ea`).
   - Hardened PR security pipeline (`tflint`, Trivy IaC config scan skipping `bootstrap/`, Trivy filesystem scan on `app/`, `terraform fmt`/`validate`, and OIDC plans).
   - Multi-environment drift detection (`drift-detection.yml` matrix across `dev` and `staging`).
+  - Verified clean teardown of both `staging` and `dev` (31 resources destroyed on `dev`, zero `rg-azent-*` workload groups remaining, `rg-azent-tfstate` intact).
 
 ---
 
@@ -115,6 +117,10 @@ Documenting production-style failures and how they were resolved demonstrates re
 5. **Least-Privilege / RBAC `403` Scope Constraints on Partial Applies**
    - *Symptom:* `AuthorizationFailed` (`403`) on `azurerm_role_assignment` (`workload_kv_secrets_user`) and subscription policy definitions under constrained credentials.
    - *Resolution:* Isolated compute/ingress validation, documented RBAC/policy permission boundaries in runbooks, and kept drift reporting transparent.
+6. **Managed Environment Destroy Timeout on `staging` & Clean Decommission**
+   - *Symptom:* `terraform destroy` on `environments/staging` hit a polling timeout (`context deadline exceeded`) while deleting `cae-azent-staging`.
+   - *Root Cause:* Control-plane deletion lag on Azure Container Apps Managed Environment.
+   - *Resolution:* Confirmed `ResourceNotFound` via Azure CLI, finished the remaining Terraform state destroy cleanly, and subsequently destroyed `environments/dev` (31 resources) so only `rg-azent-tfstate` remained.
 
 ---
 
@@ -178,8 +184,8 @@ Option B — Manual Portal Setup
 
 In both cases, add `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, and `AZURE_SUBSCRIPTION_ID` under `Settings → Secrets and variables → Actions`.
 
-### 4. Cleanup
-Keep `bootstrap/` active while working with remote state. Tear down `staging` and/or `dev` workload resources via their respective Terraform configurations once lab sessions finish.
+### 4. Cleanup & On-Demand Re-Deployment
+Keep `bootstrap/` (`rg-azent-tfstate`) active while retaining remote state. Both `staging` and `dev` have been torn down after validation to protect the monthly budget; re-deploy on demand via `deploy-dev.yml` / `deploy-staging.yml` or `terraform -chdir=environments/dev apply` for live interview demos, then destroy again afterwards.
 
 ---
 
@@ -196,5 +202,5 @@ Keep `bootstrap/` active while working with remote state. Tear down `staging` an
 - [x] Security scanning integrated (`tflint`, Trivy `config` & `fs`)
 - [x] Monitoring and alert rules tested
 - [x] Incident scenarios documented in runbooks
-- [x] Costs controlled and cleanup verified
+- [x] Costs controlled and cleanup verified (`dev` & `staging` destroyed, `rg-azent-tfstate` intact)
 - [x] Bilingual README (EN/FR), diagrams, and demo completed
