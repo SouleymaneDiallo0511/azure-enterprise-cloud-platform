@@ -49,12 +49,14 @@ resource "azurerm_container_app" "web" {
         transport = "HTTP"
         path      = "/healthz"
         port      = var.target_port
+        interval_seconds        = 10
       }
 
       readiness_probe {
         transport = "HTTP"
         path      = "/healthz"
         port      = var.target_port
+        interval_seconds        = 10
       }
     }
   }
