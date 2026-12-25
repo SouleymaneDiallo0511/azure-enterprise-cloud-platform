@@ -20,6 +20,7 @@ An enterprise-inspired, cost-governed Azure Landing Zone and GitOps CI/CD platfo
 ---
 
 ## Architecture Overview
+![Azure Landing Zone Architecture](diagrams/architecture.png)
 
 ### Core Environments (`dev` & `staging`)
 - **Hub-and-Spoke Networking (`rg-azent-network-dev` / `rg-azent-network-staging`):** `vnet-azent-hub-{env}`, `vnet-azent-spoke-{env}`, bidirectional peering, subnet segmentation, and `nsg-azent-spoke-aca-{env}`.
