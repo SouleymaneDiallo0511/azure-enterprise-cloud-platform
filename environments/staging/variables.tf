@@ -5,7 +5,7 @@ variable "project_name" {
 
 variable "environment" {
   type    = string
-  default = "dev"
+  default = "staging"
 }
 
 variable "location" {
@@ -17,7 +17,7 @@ variable "tags" {
   type = map(string)
   default = {
     project     = "azure-enterprise-cloud-platform"
-    environment = "dev"
+    environment = "staging"
     managed_by  = "terraform"
   }
 }
