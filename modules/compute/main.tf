@@ -46,17 +46,24 @@ resource "azurerm_container_app" "web" {
       }
 
       liveness_probe {
-        transport = "HTTP"
-        path      = "/healthz"
-        port      = var.target_port
+        transport               = "HTTP"
+        path                    = "/healthz"
+        port                    = var.target_port
         interval_seconds        = 10
-      }
+        initial_delay           = 10
+        timeout                 = 5
+        failure_count_threshold = 3
+        }
 
       readiness_probe {
-        transport = "HTTP"
-        path      = "/healthz"
-        port      = var.target_port
+        transport               = "HTTP"
+        path                    = "/healthz"
+        port                    = var.target_port
         interval_seconds        = 10
+        initial_delay           = 5
+        timeout                 = 5
+        failure_count_threshold = 3
+        success_count_threshold = 1
       }
     }
   }
